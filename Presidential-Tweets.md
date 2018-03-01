@@ -6,6 +6,8 @@ President Trump is well known in the public's eyes for being a prolific tweeter,
 
 # Task 1: Dataset and Linear Classifier
 
+## Data
+
 Lists of tweets from both presidents are available as CSV files from FiveThirtyEight's github repository above. Using Matlab's Text Analytics Toolbox, we perform the following actions to vectorize each tweet:
 
 * Erase punctuation
@@ -17,4 +19,14 @@ Lists of tweets from both presidents are available as CSV files from FiveThirtyE
 * Remove words appearing 2 or fewer times
 * Remove empty vectors from our dataset
 
-We then use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We perform 10-fold cross-validation as follows:
+## Linear Classifier
+
+We then use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We perform 10-fold cross-validation as follows: We shuffle our data, taking the first 90% of data points as a training set and holding out the remaining 10% as a validation set. We train our classifier, then find the area under the curve (AUC) for our classifier as performed on the validation set. This method is done 10 times, and an average for the AUC is found.
+
+Our average AUC measure from 10-fold cross-validation is 0.9572 (95.72%).
+
+# Option Task 2: Decision Trees
+
+We use Matlab's fitctree to fit a classification tree to our data. Once again, we use 10-fold cross-validation as explained above. We train our classifier, then run the decision tree to classify our validation data. We find the average error measure (ratio of misclassified data to total data) after 10 runs.
+
+The average error measure from 10-fold cross validation is 0.1106 (11.06%).
