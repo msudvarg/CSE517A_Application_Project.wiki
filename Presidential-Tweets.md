@@ -31,7 +31,7 @@ The average error measure from 10-fold cross validation is 0.1106 (11.06%).
 
 # Milestone 2: Gaussian Processes
 
-We attempt to use Gaussian Processes to classify our text data.
+We attempt to use Gaussian Processes to classify our text data. We use the free GPML Toolbox for Matlab: http://www.gaussianprocess.org/gpml/code/matlab/doc/ 
 
 ## Kernels and Numerical Results
 
@@ -58,15 +58,20 @@ Matern kernel 2
 
 As evidenced by our results, accuracy of the Gaussian Process classifiers was no better than random selection by a coin flip. 
 
-Problems encountered: 
+## Problem Analysis
 
-1) Computational issues. Due to the size of our data set, it was not feasible to tune the hyper parameters on every validation using the entire training data. Consequently, i followed the instructions from Rasmussen to just take a random sample of of the training set at each validation split and optimize the hyper parameters on that subset.  Seemingly the hyper parameter remained relatively stable, so this seemed to work.  
+Classification with Gaussian Processes is not effective for our problem. This issue is rooted in two problems, one practical and one theoretical. For practical purposes, our data lends itself to computation issues with unfeasible runtimes. The curse of dimensionality also makes this a poor approach in theory.
 
-However, a complication in optimizing the hyper parameters was the covariance matrix would become  singular because the optimizer kept wanted very large length scales on account of the dimension of our data being so large ( more on this later). To make the optimization converge, i had to set priors for the hyper parameters. 
+### Computational Issues
 
-2) Curse of dimensionality 
-Because our data set is so wide (~6000 variables),  all of the individual data points are very far away from one another. consequently for predictions the values tended to be very close, if not uniformly zero. This  led to degradation of performance. 
+Due to the size of our data set, it was not feasible to tune the hyperparameters on every validation using the entire training data. Consequently, we followed the instructions from Rasmussen to just take a random sample of of the training set at each validation split and optimize the hyperparameters on that subset. Seemingly the hyperparameter remained relatively stable, so this seemed to work.  
 
-I tried using the PCA trick by applying PCA to the debt and working in a lower dimensional space. However, I was not able to improve performance 
+However, even using this approach, a complication arose in optimizing the hyperparameters. The covariance matrix became singular because the optimizer used very large length scales on account of the high dimensionality of our data. To make the optimization converge, we had to set priors for the hyperparameters. 
 
-Additionally, i also tried changed the likelihood to logistic, and using Expectation propagation to compute predictions. However, this was computationally unfeasible and i gave up 
+### Curse of Dimensionality
+
+With approximately 6000 variables, our dataset is very wide. Thus, all of the individual data points are very far away from one another. Consequently for predictions the values tended to be very close, if not uniformly zero. This  led to degradation of performance. 
+
+We tried using the PCA trick by applying PCA to the debt and working in a lower dimensional space. However, we were not able to improve performance.
+
+We also attempted to use the logistic likelihood function, leveraging expectation propagation to compute predictions. This became computationally unfeasible, requiring too much time to complete, so no results were had from this approach. Given the nature of the data, we find it unlikely, even given more computing power and time, that we could train an effective classifier in this way.
