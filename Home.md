@@ -2,4 +2,11 @@ For documentation, see:
 
 [[Presidential Tweets]]
 
-Note that all results in the documentation can be obtained by cloning the repository and running Script.m
+Note that all results in the documentation can be obtained by:
+
+1. Cloning the repository
+2. Opening Script.m in Matlab
+3. In Matlab's explorer pane, right-click on the gpml folder and select Add to Path
+4. Run Script.m. You may be prompted to install the Text Analytics Toolbox, which is available as a free trial for 30 days.
+
+In some cases, we have run parts of Script.m multiple times with different processing methods, to experiment and compare the performance of these methods. In these cases, we note our results and indicate where we have commented out lines of code that produce worse results. We retain all code for reference.
