@@ -22,7 +22,7 @@ We then shuffle our data, which is necessary since our data is initially ordered
 
 ## Linear Classifier
 
-We use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We perform 10-fold cross-validation, finding the mean area under the ROC curve across all runs.
+We use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We run gradient descent, terminating after our gradient is less than 10<sup>-6</sup>. We perform 10-fold cross-validation, finding the mean area under the ROC curve across all runs.
 
 Our average AUC measure from 10-fold cross-validation is 0.9680 (96.80%).
 
@@ -90,3 +90,10 @@ With approximately 6000 variables, our dataset is very wide. Thus, all of the in
 We tried using the PCA trick by applying PCA to the debt and working in a lower dimensional space. However, we were not able to improve performance.
 
 We also attempted to use the logistic likelihood function, leveraging expectation propagation to compute predictions. This became computationally unfeasible, requiring too much time to complete, so no results were had from this approach. Given the nature of the data, we find it unlikely, even given more computing power and time, that we could train an effective classifier in this way.
+
+#Principal Component Analysis
+
+Principal Component Analysis (PCA) allows us to perform dimensionality reduction on our data, using an orthogonal transformation to convert the data to a lower dimensional space along the directions of greatest variance. This allows for faster runtime performance without having to sacrifice significant accuracy.
+
+To measure the runtime performance improvement, we must first measure our baseline performance. Using the training methods described above, we train on our entire dataset, with the following results:
+
