@@ -6,7 +6,7 @@ President Trump is well known in the public's eyes for being a prolific tweeter,
 
 ## Data
 
-Lists of tweets from both presidents are available as CSV files from FiveThirtyEight's github repository above. Using Matlab's Text Analytics Toolbox, we perform the following actions to vectorize each tweet:
+Lists of tweets from both presidents are available as CSV files from FiveThirtyEight's github repository above. In total, we analyze 3207 of Barack Obama's tweets from August 2014 through October 2017. We have 3232 of Donald Trump's tweets from August 2016 through October 2017. Using Matlab's Text Analytics Toolbox, we perform the following actions to vectorize each tweet:
 
 * Erase punctuation
 * Convert all characters to lowercase
