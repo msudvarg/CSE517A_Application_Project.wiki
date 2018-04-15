@@ -6,9 +6,10 @@ President Trump is well known in the public's eyes for being a prolific tweeter,
 
 ## Data
 
-Lists of tweets from both presidents are available as CSV files from FiveThirtyEight's github repository above. In total, we analyze 3207 of Barack Obama's tweets from August 2014 through October 2017. We have 3232 of Donald Trump's tweets from August 2016 through October 2017. Using Matlab's Text Analytics Toolbox, we perform the following actions to vectorize each tweet:
+Lists of tweets from both presidents are available as CSV files from FiveThirtyEight's github repository above. In total, we analyze 3207 of Barack Obama's tweets from August 2014 through October 2017. We have 3232 of Donald Trump's tweets from August 2016 through October 2017.
 
-* Erase punctuation
+Using Matlab's Text Analytics Toolbox, we perform the following actions to vectorize each tweet:
+
 * Convert all characters to lowercase
 * Perform regular expression replacement to remove links at the end of each tweet
 * Tokenize
@@ -17,17 +18,31 @@ Lists of tweets from both presidents are available as CSV files from FiveThirtyE
 * Remove words appearing 2 or fewer times
 * Remove empty vectors from our dataset
 
+We then shuffle our data, which is necessary since our data is initially ordered with Obama's tweets first, then Trump's tweets, all in reverse chronological order. We use a fixed random stream to permute the data, keeping this permutation the same across all tests.
+
 ## Linear Classifier
 
-We then use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We perform 10-fold cross-validation as follows: We shuffle our data, taking the first 90% of data points as a training set and holding out the remaining 10% as a validation set. We train our classifier, then find the area under the curve (AUC) for our classifier as performed on the validation set. This method is done 10 times, and an average for the AUC is found.
+We use ridge regression with a lambda value of 0.1 to train a linear classifier on our dataset. We perform 10-fold cross-validation, finding the mean area under the ROC curve across all runs.
 
-Our average AUC measure from 10-fold cross-validation is 0.9572 (95.72%).
+Our average AUC measure from 10-fold cross-validation is 0.9680 (96.80%).
+
+We then experiment with two additional data preprocessing methods, comparing the results to our initial performance.
+
+First, after tokenizing our data, we remove stop words. We perform 10-fold cross validation again (using the same training and validation splits as we did previously). This time, our average AUC measure is 0.9675 (96.75%), which is slightly worse performance, although the difference is very minor. In text classification, removal of stop words is usually beneficial. However, for our classification problem, it makes sense to keep stop words, since their use can help characterize the different tweeting styles between the two presidents.
+
+Next, we consider the performance difference from erasing punctuation from the text before converting letters to lowercase. We again perform 10-fold cross validation, this time getting an average AUC of 0.9604 (96.04%), which is even worse performance. Again, while this preprocessing step is usually helpful, for our experiment considering punctuation does improve performance slightly, as both presidents have different writing styles, of which punctuation plays a part. For example, in our data, only 1% of Obama's tweets contained ellipses (...), but almost 8% of Trump's did.
 
 # Optional Task: Decision Trees
 
 We use Matlab's fitctree to fit a classification tree to our data. Once again, we use 10-fold cross-validation as explained above. We train our classifier, then run the decision tree to classify our validation data. We find the average error measure (ratio of misclassified data to total data) after 10 runs.
 
-The average error measure from 10-fold cross validation is 0.1106 (11.06%).
+The average error measure from 10-fold cross validation is 0.0638 (6.38%).
+
+We experiment with the two additional preprocessing steps described above for our linear classifier. When removing stop words, our average error measure is 0.0698 (6.98%), which again demonstrates worse performance.
+
+When removing punctuation, our average error is 0.1156 (11.56%), which is significantly worse performance. This is even more significant than the performance loss in training our linear classifier after removing punctuation.
+
+Given these results, for all following experiments on our data, we will proceed without removing stop words or punctuation.
 
 # Milestone 2: Gaussian Processes
 
