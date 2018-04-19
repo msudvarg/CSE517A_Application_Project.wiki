@@ -18,6 +18,8 @@ Using Matlab's Text Analytics Toolbox, we perform the following actions to vecto
 * Remove words appearing 2 or fewer times
 * Remove empty vectors from our dataset
 
+This results in a 2937x6439 sparse matrix, a data set of 2937 dimensions and 6439 points.
+
 We then shuffle our data, which is necessary since our data is initially ordered with Obama's tweets first, then Trump's tweets, all in reverse chronological order. We use a fixed random stream to permute the data, keeping this permutation the same across all tests.
 
 ## Linear Classifier
@@ -91,9 +93,26 @@ We tried using the PCA trick by applying PCA to the debt and working in a lower 
 
 We also attempted to use the logistic likelihood function, leveraging expectation propagation to compute predictions. This became computationally unfeasible, requiring too much time to complete, so no results were had from this approach. Given the nature of the data, we find it unlikely, even given more computing power and time, that we could train an effective classifier in this way.
 
-#Principal Component Analysis
+# Principal Component Analysis
 
 Principal Component Analysis (PCA) allows us to perform dimensionality reduction on our data, using an orthogonal transformation to convert the data to a lower dimensional space along the directions of greatest variance. This allows for faster runtime performance without having to sacrifice significant accuracy.
 
-To measure the runtime performance improvement, we must first measure our baseline performance. Using the training methods described above, we train on our entire dataset, with the following results:
+To measure the runtime performance improvement, we must first measure our baseline performance. After 10-fold cross validation, we have the following runtimes:
+
+* Linear classifier with ridge regression: 27.2s
+* Decision tree: 36.7s
+
+We use Matlab to extract the principal components from our data set. Plotting principal component eigenvalues (which correspond to variance along each direction), we see the following:
+
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_eigenvalues.jpg)
+
+So we see, even though our data has high dimensionality (2937), we can rotate our data so that it varies significantly on a much smaller subset of these dimensions. The first principal component has a corresponding eigenvector of 14.9, and only the first 40 have variances greater than 10% of the first one.
+
+Unfortunately, the first handful of principal components do not account for much variance in our data. Plotting cumulative variance accounted for by each principal component, we see the following:
+
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_cum_variance.jpg)
+
+Since our data is so sparse, unfortunately PCA does not perform drastic dimensionality reduction on our data. In many applications, one will see a sharp decline in eigenvector values after the first few principal components, corresponding to a sharp increase in cumulative variance. Given the sparsity of our text data, The first 1440 principal components correspond to 90% of the variance in our data. 
+
+In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear model, and run PCA on our data, for different word frequency thresholds. Results follow:
 
