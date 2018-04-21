@@ -116,3 +116,28 @@ Since our data is so sparse, unfortunately PCA does not perform drastic dimensio
 
 In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear model, and run PCA on our data, for different word frequency thresholds. Results follow:
 
+| Frequency | Dimensionality | VAR > 10% MAX | % Reduction | 90% VAR | % Reduction | AUC   | 
+|-----------|----------------|---------------|-------------|---------|-------------|-------| 
+| 2         | 2937           | 40            | 98.6        | 1440    | 51.0        | 0.968 | 
+| 4         | 2078           | 47            | 97.7        | 1156    | 44.4        | 0.987 | 
+| 6         | 1667           | 51            | 96.9        | 988     | 40.7        | 0.991 | 
+| 8         | 1409           | 55            | 96.1        | 869     | 38.3        | 0.992 | 
+| 10        | 1225           | 59            | 95.2        | 777     | 36.6        | 0.993 | 
+| 12        | 1094           | 61            | 94.4        | 708     | 35.3        | 0.993 | 
+| 14        | 986            | 66            | 93.3        | 649     | 34.2        | 0.993 | 
+| 16        | 888            | 69            | 92.2        | 594     | 33.1        | 0.993 | 
+| 18        | 823            | 70            | 91.5        | 557     | 32.3        | 0.993 | 
+| 20        | 773            | 73            | 90.6        | 527     | 31.8        | 0.993 | 
+
+How can we interpret these results? We see that as we remove words appearing with greater frequency (the first column), the dimensionality of our data decreases (second column). As the dimensionality decreases, the number of principal eigenvalues with values greater than 10% of the first eigenvalue (third column) increases. If we use this as our criteria for principal component selection, our dimensionality reduction (fourth column) gets worse as we remove more infrequent words. We do see the number of eigenvalues accounting for 90% of the total variance (fifth column) decreasing with dimensionality; however, this value does not decrease as quickly as the dimensionality. If we use this as our criteria for principal component selection, our dimensionality reduction (sixth column) again gets worse.
+
+These results are surprising. As we remove more of the infrequent words from our data, we expect our data to become less sparse, which should in turn allow for more effective dimensionality reduction through PCA. However, what we are really doing is initial dimensionality reduction through preprocessing. It is possible that, since we are already reducing the dimensionality of our data, additional improvements in dimensionality reduction through PCA get worse.
+
+Finally, in the seventh column, we see the area under the ROC curve for our linear model increases as our dimensionality decreases, until it remains the same (to three significant figures) after removing words appearing 10 or fewer times.
+
+Since PCA seems to have the most drastic performance with a frequency threshold of 2,  and our linear model stops performing better after a frequency threshold of 10, we will further examine the results of PCA with both of these preprocessing methods.
+
+We've already seen the plots of principal component eigenvalues and cumulative variance for preprocessing with removal of words appearing 2 or fewer times. As a comparison, we visualize the same plots for removal of words appearing 10 or fewer times:
+
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_eigenvalues.jpg)
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_cum_variance.jpg)
