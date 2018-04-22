@@ -97,10 +97,7 @@ We also attempted to use the logistic likelihood function, leveraging expectatio
 
 Principal Component Analysis (PCA) allows us to perform dimensionality reduction on our data, using an orthogonal transformation to convert the data to a lower dimensional space along the directions of greatest variance. This allows for faster runtime performance without having to sacrifice significant accuracy.
 
-To measure the runtime performance improvement, we must first measure our baseline performance. After 10-fold cross validation, we have the following runtimes:
-
-* Linear classifier with ridge regression: 27.2s
-* Decision tree: 36.7s
+## Finding PCA Parameters
 
 We use Matlab to extract the principal components from our data set. Plotting principal component eigenvalues (which correspond to variance along each direction), we see the following:
 
@@ -114,7 +111,7 @@ Unfortunately, the first handful of principal components do not account for much
 
 Since our data is so sparse, unfortunately PCA does not perform drastic dimensionality reduction on our data. In many applications, one will see a sharp decline in eigenvector values after the first few principal components, corresponding to a sharp increase in cumulative variance. Given the sparsity of our text data, The first 1440 principal components correspond to 90% of the variance in our data. 
 
-In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear model, and run PCA on our data, for different word frequency thresholds. Results follow:
+In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear classifier, and run PCA on our data, for different word frequency thresholds. Results follow:
 
 | Frequency | Dimensionality | VAR > 10% MAX | % Reduction | 90% VAR | % Reduction | AUC   | 
 |-----------|----------------|---------------|-------------|---------|-------------|-------| 
@@ -133,11 +130,30 @@ How can we interpret these results? We see that as we remove words appearing wit
 
 These results are surprising. As we remove more of the infrequent words from our data, we expect our data to become less sparse, which should in turn allow for more effective dimensionality reduction through PCA. However, what we are really doing is initial dimensionality reduction through preprocessing. It is possible that, since we are already reducing the dimensionality of our data, additional improvements in dimensionality reduction through PCA get worse.
 
-Finally, in the seventh column, we see the area under the ROC curve for our linear model increases as our dimensionality decreases, until it remains the same (to three significant figures) after removing words appearing 10 or fewer times.
+Finally, in the seventh column, we see the area under the ROC curve for our linear classifier increases as our dimensionality decreases, until it remains the same (to three significant figures) after removing words appearing 10 or fewer times.
 
 Since PCA seems to have the most drastic performance with a frequency threshold of 2,  and our linear model stops performing better after a frequency threshold of 10, we will further examine the results of PCA with both of these preprocessing methods.
 
 We've already seen the plots of principal component eigenvalues and cumulative variance for preprocessing with removal of words appearing 2 or fewer times. As a comparison, we visualize the same plots for removal of words appearing 10 or fewer times:
 
-![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_eigenvalues.jpg)
-![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_cum_variance.jpg)
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_eigenvalues_10.jpg)
+![](https://github.com/msudvarg/CSE517A_Application_Project/blob/master/figures/pca_cum_variance_10.jpg)
+
+## Performance and Results
+
+We measure the runtime and classification performance PCA gives us, comparing our original results with those obtained from removing words appearing 10 or fewer times. We use different numbers of principal components to obtain results, starting with those that account for 90% of total variance, then those that account for at least 10% of the variance of the first principal component. Results are as follows:
+
+| Infrequent Word Threshold | Principal Components | Linear Time (s) | Linear AUC | DT Time (s) | DT Error | 
+|---------------------------|----------------------|-----------------|------------|-------------|----------| 
+| 2                         | Original Data        | 26.6            | 0.968      | 33.7        | 0.0638   | 
+| 2                         | 1440                 | 63.3            | 0.993      | 37.6        | 0.1033   | 
+| 2                         | 40                   | 01.7            | 0.986      | 0.8         | 0.0871   | 
+| 10                        | Original Data        | 25.6            | 0.993      | 14.7        | 0.0641   | 
+| 10                        | 777                  | 31.9            | 0.994      | 16.8        | 0.0992   | 
+| 10                        | 59                   | 02.5            | 0.989      | 1.1         | 0.0893   | 
+
+These results are interesting. First, we see that runtime increases when training a linear classifier (third column) using the principal components accounting for 90% of total variance. This is also true when training a decision tree (fifth column), although the increase in runtime is most drastic for training a linear model after removing words appearing 2 or fewer times. So, even though we've performed dimensionality reduction, since we are still using so many features in a transformed space, runtime performance gets worse. Our runtime performance does, however, get significantly better when using far fewer principal components.
+
+We also find surprising results in classification performance. As one would expect, decision tree error (sixth column) gets worse with the initial dimensionality reduction to principal components accounting for 90% of total variance. However, it gets better (though not as good as with the original data set) when we reduce further. This may be because of the decision tree's propensity to overfit, given the complexity that can come with such high dimensional data.
+
+The area under the ROC curve for the linear classifier (fourth column) increases compared to both sets of original data when using the principal components accounting for 90% of the variance. It seems that our runtime increase pays off, corresponding to a slightly more powerful model. However, given the very slight increase in the AUC, this may not be a worthwhile approach. The slight decrease in classification performance when only using the principal components accounting for at least 10% of the variance of the first one, compared to the drastic improvement in runtime, makes this a worthy approach. In fact, for our first data set (removing words appearing 2 or fewer times), the AUC is still better than for the original dataset, and runtime is over 15 times faster. This makes for very promising results.
