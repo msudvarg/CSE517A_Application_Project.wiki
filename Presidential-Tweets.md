@@ -111,20 +111,20 @@ Unfortunately, the first handful of principal components do not account for much
 
 Since our data is so sparse, unfortunately PCA does not perform drastic dimensionality reduction on our data. In many applications, one will see a sharp decline in eigenvector values after the first few principal components, corresponding to a sharp increase in cumulative variance. Given the sparsity of our text data, The first 1440 principal components correspond to 90% of the variance in our data. 
 
-In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear classifier, and run PCA on our data, for different word frequency thresholds. Results follow:
+In an attempt to make our data less sparse, we reprocess our text data, removing infrequent words. We retrain our linear classifier, and run PCA on our data, for different word frequency thresholds. For each frequency threshold, we also perform PCA 10 times, determining the mean runtime on our system. Results follow:
 
-| Frequency | Dimensionality | VAR > 10% MAX | % Reduction | 90% VAR | % Reduction | AUC   | 
-|-----------|----------------|---------------|-------------|---------|-------------|-------| 
-| 2         | 2937           | 40            | 98.6        | 1440    | 51.0        | 0.968 | 
-| 4         | 2078           | 47            | 97.7        | 1156    | 44.4        | 0.987 | 
-| 6         | 1667           | 51            | 96.9        | 988     | 40.7        | 0.991 | 
-| 8         | 1409           | 55            | 96.1        | 869     | 38.3        | 0.992 | 
-| 10        | 1225           | 59            | 95.2        | 777     | 36.6        | 0.993 | 
-| 12        | 1094           | 61            | 94.4        | 708     | 35.3        | 0.993 | 
-| 14        | 986            | 66            | 93.3        | 649     | 34.2        | 0.993 | 
-| 16        | 888            | 69            | 92.2        | 594     | 33.1        | 0.993 | 
-| 18        | 823            | 70            | 91.5        | 557     | 32.3        | 0.993 | 
-| 20        | 773            | 73            | 90.6        | 527     | 31.8        | 0.993 | 
+| Frequency | Dimensionality | VAR > 10% MAX | % Reduction | 90% VAR | % Reduction | AUC   | PCA Runtime (s) |
+|-----------|----------------|---------------|-------------|---------|-------------|-------| ----------------|
+| 2         | 2937           | 40            | 98.6        | 1440    | 51.0        | 0.968 | 27.7 |
+| 4         | 2078           | 47            | 97.7        | 1156    | 44.4        | 0.987 | 10.2 |
+| 6         | 1667           | 51            | 96.9        | 988     | 40.7        | 0.991 | 6.2 |
+| 8         | 1409           | 55            | 96.1        | 869     | 38.3        | 0.992 | 4.3 |
+| 10        | 1225           | 59            | 95.2        | 777     | 36.6        | 0.993 | 3.3 |
+| 12        | 1094           | 61            | 94.4        | 708     | 35.3        | 0.993 | 2.7 |
+| 14        | 986            | 66            | 93.3        | 649     | 34.2        | 0.993 | 2.2 |
+| 16        | 888            | 69            | 92.2        | 594     | 33.1        | 0.993 | 1.9 |
+| 18        | 823            | 70            | 91.5        | 557     | 32.3        | 0.993 | 1.6 |
+| 20        | 773            | 73            | 90.6        | 527     | 31.8        | 0.993 | 1.5 |
 
 How can we interpret these results? We see that as we remove words appearing with greater frequency (the first column), the dimensionality of our data decreases (second column). As the dimensionality decreases, the number of principal eigenvalues with values greater than 10% of the first eigenvalue (third column) increases. If we use this as our criteria for principal component selection, our dimensionality reduction (fourth column) gets worse as we remove more infrequent words. We do see the number of eigenvalues accounting for 90% of the total variance (fifth column) decreasing with dimensionality; however, this value does not decrease as quickly as the dimensionality. If we use this as our criteria for principal component selection, our dimensionality reduction (sixth column) again gets worse.
 
