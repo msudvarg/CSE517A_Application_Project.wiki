@@ -93,7 +93,7 @@ We tried using the PCA trick by applying PCA to the debt and working in a lower 
 
 We also attempted to use the logistic likelihood function, leveraging expectation propagation to compute predictions. This became computationally unfeasible, requiring too much time to complete, so no results were had from this approach. Given the nature of the data, we find it unlikely, even given more computing power and time, that we could train an effective classifier in this way.
 
-# Principal Component Analysis
+# Milestone 3: Principal Component Analysis
 
 Principal Component Analysis (PCA) allows us to perform dimensionality reduction on our data, using an orthogonal transformation to convert the data to a lower dimensional space along the directions of greatest variance. This allows for faster runtime performance without having to sacrifice significant accuracy.
 
@@ -167,3 +167,28 @@ One must also consider the time it takes to perform PCA itself. Adding this time
 Since training a decision tree in Matlab is so fast, when we add the time it takes to perform PCA (seventh column), our total runtime increases dramatically. So we see even less reason to use PCA before training a decision tree on our data.
 
 One must note, however, that it is not quite fair to add PCA runtime to the training time. For each preprocessed data set, we must only perform PCA once. From there, we can train any number of models. So this analysis does not tell us, even in the case of removing words appearing 2 or fewer times, that PCA is necessarily worthless from a runtime perspective.
+
+# Milestone 4: Final Comparison
+
+Now we take everything we've done (linear classifier, decision tree, Gaussian Processes, PCA) and perform 10 reruns of 10-fold cross validation to compare our methods. For each run, we define a new random ordering of data for our cross validation, keeping the ordering the same across all machine learning methods for that run. Since we've already found preprocessing with removal of words appearing 10 or fewer times to be an efficient and effective approach, we will use this as our elimination threshold here.
+
+For our linear classifier, we once again train using ridge regression, initializing weights to 0. For each run, we measure the mean area under the ROC curve and the total time to run 10-fold cross validation.
+
+For the decision tree, we train with Matlab's fitted classification tree, for each run measuring the mean classification error and the total time to run 10-fold cross validation.
+
+We then perform PCA on our data, measuring the time to perform PCA for each run. With our preprocessing, our data is highly dimensional, with 1225 features. Using principal components with eigenvalues greater than 10% of the first principal component, we end up with 56 features, which significantly reduces dimensionality. We again measure AUC and runtime of the linear model, as well as classification error and runtime for the decision tree, this time training on our transformed dataset.
+
+Results for this experiment are summarized as follows:
+
+| Linear AUC | Linear Time (s) | DT Error | DT Time (s) | PCA Time (s) | PCA Linear AUC | PCA Linear Time (s) | PCA DT Error | PCA DT Time (s) | 
+|------------|-----------------|----------|-------------|--------------|----------------|---------------------|--------------|-----------------| 
+| 0.993      | 25.1            | 0.064    | 16.8        | 3.33         | 0.989          | 2.51                | 0.089        | 1.14            | 
+| 0.992      | 27.0            | 0.067    | 17.0        | 3.33         | 0.989          | 2.49                | 0.092        | 1.07            | 
+| 0.992      | 25.9            | 0.065    | 16.7        | 3.34         | 0.989          | 2.51                | 0.088        | 1.09            | 
+| 0.992      | 25.3            | 0.069    | 15.6        | 3.24         | 0.989          | 2.49                | 0.093        | 1.09            | 
+| 0.992      | 27.8            | 0.067    | 15.0        | 3.44         | 0.989          | 2.62                | 0.090        | 1.08            | 
+| 0.992      | 26.7            | 0.067    | 16.0        | 3.37         | 0.989          | 2.52                | 0.088        | 1.10            | 
+| 0.992      | 24.7            | 0.067    | 15.4        | 3.35         | 0.989          | 2.51                | 0.088        | 1.07            | 
+| 0.992      | 25.2            | 0.064    | 15.8        | 3.31         | 0.989          | 2.51                | 0.087        | 1.09            | 
+| 0.992      | 24.3            | 0.069    | 15.1        | 3.33         | 0.989          | 2.48                | 0.090        | 1.08            | 
+| 0.992      | 27.7            | 0.069    | 15.5        | 3.32         | 0.989          | 2.51                | 0.093        | 1.09            | 
