@@ -180,15 +180,51 @@ We then perform PCA on our data, measuring the time to perform PCA for each run.
 
 Results for this experiment are summarized as follows:
 
-| Linear AUC | Linear Time (s) | DT Error | DT Time (s) | PCA Time (s) | PCA Linear AUC | PCA Linear Time (s) | PCA DT Error | PCA DT Time (s) | 
-|------------|-----------------|----------|-------------|--------------|----------------|---------------------|--------------|-----------------| 
-| 0.993      | 25.1            | 0.064    | 16.8        | 3.33         | 0.989          | 2.51                | 0.089        | 1.14            | 
-| 0.992      | 27.0            | 0.067    | 17.0        | 3.33         | 0.989          | 2.49                | 0.092        | 1.07            | 
-| 0.992      | 25.9            | 0.065    | 16.7        | 3.34         | 0.989          | 2.51                | 0.088        | 1.09            | 
-| 0.992      | 25.3            | 0.069    | 15.6        | 3.24         | 0.989          | 2.49                | 0.093        | 1.09            | 
-| 0.992      | 27.8            | 0.067    | 15.0        | 3.44         | 0.989          | 2.62                | 0.090        | 1.08            | 
-| 0.992      | 26.7            | 0.067    | 16.0        | 3.37         | 0.989          | 2.52                | 0.088        | 1.10            | 
-| 0.992      | 24.7            | 0.067    | 15.4        | 3.35         | 0.989          | 2.51                | 0.088        | 1.07            | 
-| 0.992      | 25.2            | 0.064    | 15.8        | 3.31         | 0.989          | 2.51                | 0.087        | 1.09            | 
-| 0.992      | 24.3            | 0.069    | 15.1        | 3.33         | 0.989          | 2.48                | 0.090        | 1.08            | 
-| 0.992      | 27.7            | 0.069    | 15.5        | 3.32         | 0.989          | 2.51                | 0.093        | 1.09            | 
+| Run     | Linear AUC | Linear Time (s) | DT Error | DT Time (s) | PCA Time (s) | PCA Linear AUC | PCA Linear Time (s) | PCA DT Error | PCA DT Time (s) | 
+|---------|------------|-----------------|----------|-------------|--------------|----------------|---------------------|--------------|-----------------| 
+| 1       | 0.993      | 25.1            | 0.064    | 16.8        | 3.33         | 0.989          | 2.51                | 0.089        | 1.14            | 
+| 2       | 0.992      | 27.0            | 0.067    | 17.0        | 3.33         | 0.989          | 2.49                | 0.092        | 1.07            | 
+| 3       | 0.992      | 25.9            | 0.065    | 16.7        | 3.34         | 0.989          | 2.51                | 0.088        | 1.09            | 
+| 4       | 0.992      | 25.3            | 0.069    | 15.6        | 3.24         | 0.989          | 2.49                | 0.093        | 1.09            | 
+| 5       | 0.992      | 27.8            | 0.067    | 15.0        | 3.44         | 0.989          | 2.62                | 0.090        | 1.08            | 
+| 6       | 0.992      | 26.7            | 0.067    | 16.0        | 3.37         | 0.989          | 2.52                | 0.088        | 1.10            | 
+| 7       | 0.992      | 24.7            | 0.067    | 15.4        | 3.35         | 0.989          | 2.51                | 0.088        | 1.07            | 
+| 8       | 0.992      | 25.2            | 0.064    | 15.8        | 3.31         | 0.989          | 2.51                | 0.087        | 1.09            | 
+| 9       | 0.992      | 24.3            | 0.069    | 15.1        | 3.33         | 0.989          | 2.48                | 0.090        | 1.08            | 
+| 10      | 0.992      | 27.7            | 0.069    | 15.5        | 3.32         | 0.989          | 2.51                | 0.093        | 1.09            | 
+| Mean    | 0.992      | 26.0            | 0.067    | 15.9        | 3.34         | 0.989          | 2.51                | 0.090        | 1.09            | 
+| Std Dev | 1.99E-04   | 1.2             | 0.002    | 0.7         | 0.05         | 9.62E-05       | 0.04                | 0.002        | 0.02            | 
+
+The last rows describe the mean and standard deviation for each value across all runs.
+
+## PCA
+
+Given these results, we can perform a Student's paired T-Test with a two-tailed distribution to compare classification and runtime results from our linear model and decision tree before and after PCA was performed. We determine the probability that there is no performance different between the sets of results. Results follow:
+
+* Linear AUC: 1.13E-12
+* Linear Runtime: 4.46E-13
+* DT Error: 9.57E-12
+* DT Runtime: 2.19E-13
+
+Clearly, given these extremely low probabilities, the difference in results before and after PCA is applied are statistically significant.
+
+We also determine if there is a significant improvement in runtime if we also consider the time it takes to perform PCA. We perform the same T-Test to compare runtime results before PCA was performed and total runtime with PCA and training. Results follow:
+
+* Linear Runtime: 1.52E-12
+* DT Runtime: 2.52E-12
+
+So we see that when we take into consideration the additional runtime necessary to perform PCA, the probabilities that the runtimes are the same increase by an order of magnitude for both models. However, these are still so low, that the difference in results is clearly statistically significant.
+
+## Individual Models
+
+Now we consider the statistical significance of each individual model.
+
+For our linear model, we want to consider P(AUC > 0.5), since an AUC of 0.5 means that our classification model is no better than a random guess. Given a mean of 0.992 and standard deviation of 1.99E-4, our null hypothesis value 0.5 has a Z-score of -2477, essentially making P(AUC > 0.5) = 1. For our linear model with PCA, given a mean of 0.989 and standard deviation of 9.62E-5, our null hypothesis value 0.5 has a Z-score of -5080, again making P(AUC > 0.5) = 1. In both cases, our linear model provides statistically significant results.
+
+For our decision tree, we want to consider P(Error < 0.5), since an error of 0.5 means that our decision tree classifies tweets at random. Given a mean of 0.067 and standard deviation of 0.0019, our null hypothesis value 0.5 has a Z-score of 233.71, essentially making P(Error < 0.5) = 1. For our decision tree with PCA, given a mean of 0.090 and a standard deviation of 0.0021, our null hypothesis value 0.5 has a Z-score of 196, again making P(Error < 0.5) = 1. In both cases, our linear model provides statistically significant results.
+
+For our Gaussian Process model, we run with the same 10-fold cross validation splits using an RBF kernel. To improve runtime performance, as before, we first perform dimensionality reduction with PCA, using the first 5 principal components. After optimizing hyperparameters, we have length scale of 1.61 for our RBF kernel. This results in a mean classification accuracy of 0.479 and a standard deviation of 0.0248. This is actually worse than random selection. We would like to see classification accuracy greater than 0.5, so we use a null hypothesis P(Acc < 0.5). With a Z score of 0.856, P(Acc < 0.5) = 0.804. So while our results show a mean classification accuracy less than 0.5, we can only say with about 80% confidence that our classifier is worse than random selection.
+
+## Conclusion
+
+Our linear model classifies Tweets with the most predictive certainty. However, given the substantial runtime performance improvements, first applying dimensionality reduction in the form of PCA, then training a linear classifier with ridge regression, is probably the best approach for our dataset. Decision trees are also good classifiers, and run very quickly, especially after PCA is performed. Gaussian Process models do not perform well on our sparse, highly dimensional text data, and are thus not a good choice.
